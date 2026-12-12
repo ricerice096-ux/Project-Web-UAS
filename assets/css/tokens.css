@@ -1,0 +1,81 @@
+/* ==========================================================================
+   Palopo GreenMap: Design System Tokens
+   Design Read: Civic WebGIS & community urban-farming portal for Kota Palopo
+   Dials: ENERGY 2 / RHYTHM 2 / MOTION 1
+   ========================================================================== */
+
+:root {
+  /* Core Brand & Natural Palette (from PROJECT_BRIEF_PALOPO_GREENMAP.md) */
+  --gm-deep-forest: #153B24;
+  --gm-primary: #245C36;
+  --gm-primary-hover: #1B482A;
+  --gm-secondary: #4F853B;
+  --gm-fresh: #78A942;
+  --gm-pale: #EAF2E3;
+  --gm-sage: #F3F6EE;
+  --gm-warm-white: #FAFAF5;
+  --gm-surface: #FFFFFF;
+
+  /* Typography & Neutral Ink */
+  --gm-charcoal: #252B25;
+  --gm-muted: #5C665D;        /* Darkened slightly from #69736A for >=4.5:1 AA on #F3F6EE */
+  --gm-muted-on-pale: #455046;/* >=6:1 AA on #EAF2E3 Pale Green */
+  --gm-border: #DDE5D9;
+  --gm-border-strong: #C5D1BF;
+  --gm-map-water: #DCEBF0;
+
+  /* Status Colors (with accessible tinted pairs) */
+  --gm-success: #2F7A45;
+  --gm-success-bg: #E8F4EC;
+  --gm-success-ink: #1C562D;
+
+  --gm-warning: #B97819;
+  --gm-warning-bg: #FDF4E4;
+  --gm-warning-ink: #7A4B08;
+
+  --gm-danger: #B9382E;
+  --gm-danger-bg: #FCECEB;
+  --gm-danger-ink: #8E231B;
+
+  --gm-info: #225D73;
+  --gm-info-bg: #E7F3F7;
+
+  /* Category Marker Accents (paired with distinct icons) */
+  --gm-cat-kebun: #245C36;
+  --gm-cat-kwt: #4F853B;
+  --gm-cat-hidro: #1E6B7B;
+  --gm-cat-kios: #A86513;
+
+  /* Typography */
+  --gm-font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --gm-font-heading: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+
+  /* Elevation & Radius Hierarchy */
+  --gm-radius-sm: 6px;   /* Badges, small inputs */
+  --gm-radius-md: 10px;  /* Buttons, form fields */
+  --gm-radius-lg: 12px;  /* Cards, panels */
+  --gm-radius-xl: 16px;  /* Feature hero image, map container */
+
+  --gm-shadow-xs: 0 1px 2px rgba(21, 59, 36, 0.05);
+  --gm-shadow-sm: 0 4px 12px rgba(21, 59, 36, 0.07);
+  --gm-shadow-float: 0 10px 28px rgba(21, 59, 36, 0.14);
+
+  /* Spacing & Layout */
+  --gm-nav-height: 70px;
+  --gm-max-width: 1320px;
+
+  /* Motion (MOTION 1: crisp interactive transitions only) */
+  --gm-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --gm-duration: 180ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tentang Kami | Palopo GreenMap</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="assets/css/tokens.css" rel="stylesheet">
+  <link href="assets/css/app.css" rel="stylesheet">
+</head>
+<body>
+  <div id="gm-header-mount"></div>
+
+  <main id="main-content">
+    <section class="gm-section gm-section-sage py-5">
+      <div class="container-xxl">
+        <div class="row g-4 align-items-center">
+          <div class="col-lg-8">
+            <p class="fw-semibold mb-2" style="color: var(--gm-primary);">Tentang Platform</p>
+            <h1 class="mb-3">Menguatkan Ketahanan Pangan Kota Palopo Lewat Pemetaan Komunitas</h1>
+            <p class="lead mb-0" style="color: var(--gm-charcoal); font-size: 1.0625rem;">
+              Palopo GreenMap dibangun untuk menghubungkan warga yang memiliki pekarangan produktif, Kelompok Wanita Tani (KWT), pegiat hidroponik, dan kios sarana pertanian di sembilan kecamatan Kota Palopo.
+            </p>
+          </div>
+          <div class="col-lg-4">
+            <div class="gm-card p-4">
+              <h2 class="h6 fw-bold mb-2">Ringkasan Prinsip Sistem</h2>
+              <ul class="small mb-0 ps-3 d-flex flex-column gap-2" style="color: var(--gm-charcoal);">
+                <li>Publik bebas mencari lokasi tanpa perlu login.</li>
+                <li>Setiap kontribusi melewati pemeriksaan Admin sebelum tayang di peta.</li>
+                <li>Nomor WhatsApp hanya tampil bila pemilik menyetujui publikasi kontak.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="gm-section">
+      <div class="container-xxl">
+        <div class="row g-4">
+          <div class="col-lg-6">
+            <h2 class="h4 fw-bold mb-3">Alur Kontribusi dan Verifikasi Data</h2>
+            <div class="gm-card p-4">
+              <ol class="mb-0 ps-3 d-flex flex-column gap-3" style="color: var(--gm-charcoal);">
+                <li><strong>Registrasi Akun:</strong> Warga mendaftar sebagai Kontributor untuk dapat mengirimkan usulan lokasi kebun, bibit, atau hasil panen.</li>
+                <li><strong>Pengisian & Pengambilan Koordinat GPS:</strong> Kontributor melengkapi 11 atribut lokasi serta dapat menekan tombol GPS atau memilih titik di peta mini.</li>
+                <li><strong>Antrean Menunggu:</strong> Data baru tidak langsung tampil ke publik dan berstatus <em>Menunggu</em>.</li>
+                <li><strong>Pemeriksaan Admin:</strong> Admin memverifikasi kelayakan koordinat dan foto lalu memilih <em>Disetujui</em>, <em>Perlu Revisi</em> (disertai catatan perbaikan), atau <em>Ditolak</em>.</li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="col-lg-6" id="status-prototipe">
+            <h2 class="h4 fw-bold mb-3">Status Prototipe & Sumber Teknologi</h2>
+            <div class="gm-card p-4 mb-3">
+              <h3 class="h6 fw-bold mb-2">Transparansi Data Contoh (Dummy Data)</h3>
+              <p class="small mb-2" style="color: var(--gm-charcoal);">
+                Pada tahap prototipe frontend ini, seluruh data awal yang tampil di peta, katalog, dan grafik statistik adalah <strong>Data Contoh (Dummy Data)</strong> untuk keperluan pengujian alur kerja dan antarmuka, bukan data survei lapangan final.
+              </p>
+              <p class="small mb-0" style="color: var(--gm-muted);">
+                Perubahan data yang Anda kirim saat menguji Dashboard Kontributor dan Admin disimpan sementara di <code>localStorage</code> browser Anda dan belum tersinkronisasi ke server multi-pengguna (seperti Supabase) sampai integrasi backend diaktifkan.
+              </p>
+            </div>
+
+            <div class="gm-card p-4">
+              <h3 class="h6 fw-bold mb-2">Pembagian Teknologi Peta & Rute</h3>
+              <ul class="small mb-0 ps-3 d-flex flex-column gap-2" style="color: var(--gm-charcoal);">
+                <li><strong>OpenStreetMap:</strong> menyediakan tile peta dasar.</li>
+                <li><strong>Leaflet.js:</strong> merender peta interaktif, marker kategori, dan popup.</li>
+                <li><strong>Geolocation API:</strong> membaca koordinat perangkat pengguna setelah izin diberikan.</li>
+                <li><strong>OSRM:</strong> menghitung rute perjalanan, jarak, dan estimasi waktu tempuh dari posisi pengguna ke kebun tujuan.</li>
+                <li><strong>Chart.js:</strong> memvisualisasikan statistik data terverifikasi.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="gm-footer-mount"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
+  <script src="assets/js/icons.js" defer></script>
+  <script src="assets/js/data-store.js" defer></script>
+  <script src="assets/js/layout.js" defer></script>
+  <script defer>
+    document.addEventListener("DOMContentLoaded", function () {
+      window.GreenMapUI.renderShell("tentang");
+    });
+  </script>
+</body>
+</html>

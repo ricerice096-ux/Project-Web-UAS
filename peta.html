@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Peta WebGIS | Palopo GreenMap</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet">
+  <link href="assets/css/tokens.css" rel="stylesheet">
+  <link href="assets/css/app.css" rel="stylesheet">
+</head>
+<body>
+  <div id="gm-header-mount"></div>
+
+  <main id="main-content">
+    <h1 class="visually-hidden">Peta WebGIS Persebaran Pertanian Perkotaan Kota Palopo</h1>
+
+    <!-- Mobile Top Search & Drawer Trigger -->
+    <div class="gm-mobile-search-bar">
+      <div class="d-flex gap-2 align-items-center">
+        <label for="gis-mobile-search" class="visually-hidden">Cari nama kebun atau komoditas</label>
+        <input type="search" id="gis-mobile-search" class="form-control gm-control" placeholder="Cari kebun, KWT, atau komoditas...">
+        <button type="button" id="gis-mobile-open-drawer" class="btn-gm-primary btn-gm-sm flex-shrink-0" aria-controls="gis-sidebar-panel" aria-expanded="false">
+          Filter & Daftar
+        </button>
+      </div>
+    </div>
+
+    <div class="gm-gis-workspace">
+      <!-- Sidebar / Mobile Bottom Sheet Panel -->
+      <aside id="gis-sidebar-panel" class="gm-gis-sidebar" aria-label="Pencarian dan filter lokasi peta">
+        <div class="gm-gis-filters">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h6 fw-bold mb-0">Cari & Saring Lokasi</h2>
+            <div class="d-flex align-items-center gap-2">
+              <button type="button" id="gis-reset-filters" class="btn-gm-ghost btn-gm-sm" style="min-height:36px;">Reset</button>
+              <button type="button" id="gis-mobile-close-drawer" class="btn-gm-ghost btn-gm-sm d-lg-none" aria-label="Tutup panel filter" style="min-height:36px;">Tutup</button>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="gis-search-input" class="gm-label">Nama lokasi, pengelola, atau komoditas</label>
+            <input type="search" id="gis-search-input" class="form-control gm-control" placeholder="Contoh: Melati, cabai, hidroponik...">
+          </div>
+
+          <div class="mb-3">
+            <label for="gis-kecamatan-select" class="gm-label">Kecamatan di Kota Palopo</label>
+            <select id="gis-kecamatan-select" class="form-select gm-control">
+              <option value="">Semua Kecamatan (9)</option>
+            </select>
+          </div>
+
+          <div>
+            <span class="gm-label">Kategori Objek</span>
+            <div class="d-flex flex-wrap gap-2" id="gis-category-checks"></div>
+          </div>
+        </div>
+
+        <div class="px-3 pt-2 pb-1 d-flex justify-content-between align-items-center border-bottom" style="border-color: var(--gm-border) !important; background: var(--gm-sage);">
+          <span class="small fw-semibold" id="gis-result-count" style="color: var(--gm-deep-forest);">0 lokasi tampil</span>
+          <span class="gm-badge gm-badge-dummy">Data Contoh</span>
+        </div>
+
+        <div class="gm-gis-results" id="gis-location-list" role="region" aria-label="Daftar lokasi pertanian"></div>
+      </aside>
+
+      <!-- Main Map Canvas Area -->
+      <section class="gm-gis-map-wrap" aria-label="Area peta interaktif WebGIS">
+        <div id="gis-map"></div>
+
+        <!-- Map Error Banner (if Leaflet or Tiles fail) -->
+        <div id="gis-map-error" class="gm-state-error d-none" style="position:absolute; top:14px; left:14px; right:80px; z-index:550;" role="alert"></div>
+
+        <!-- Custom Map Controls Toolbar -->
+        <div class="gm-map-toolbar">
+          <button type="button" id="btn-locate-me" class="gm-map-tool-btn" title="Gunakan posisi GPS perangkat Anda">
+            <span id="icon-locate"></span>
+            <span>Lokasi Saya</span>
+          </button>
+          <button type="button" id="btn-zoom-in" class="gm-map-tool-btn" aria-label="Perbesar peta">+</button>
+          <button type="button" id="btn-zoom-out" class="gm-map-tool-btn" aria-label="Perkecil peta">-</button>
+          <button type="button" id="btn-reset-view" class="gm-map-tool-btn" title="Kembalikan tampilan ke Kota Palopo" aria-label="Reset tampilan peta Kota Palopo">
+            <span id="icon-reset-view"></span>
+          </button>
+        </div>
+
+        <!-- Category Legend (Desktop) -->
+        <div class="gm-map-legend" aria-label="Legenda kategori marker">
+          <strong class="d-block mb-1" style="color: var(--gm-deep-forest);">Legenda Marker</strong>
+          <div class="d-flex flex-column gap-1" id="gis-legend-items"></div>
+        </div>
+
+        <!-- Selected Location & Route Information Card -->
+        <div id="gis-selected-card" class="gm-map-detail-card d-none" role="region" aria-label="Informasi lokasi terpilih dan petunjuk rute"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+  <script src="assets/js/icons.js" defer></script>
+  <script src="assets/js/data-store.js" defer></script>
+  <script src="assets/js/layout.js" defer></script>
+  <script src="assets/js/pages/peta.js" defer></script>
+</body>
+</html>

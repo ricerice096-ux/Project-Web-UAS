@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Admin | Palopo GreenMap</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet">
+  <link href="assets/css/tokens.css" rel="stylesheet">
+  <link href="assets/css/app.css" rel="stylesheet">
+</head>
+<body>
+  <div id="gm-header-mount"></div>
+
+  <main id="main-content" class="py-4 py-lg-5" style="background: var(--gm-sage);">
+    <div class="container-xxl">
+      <!-- Auth Gate -->
+      <div id="admin-auth-gate" class="d-none">
+        <div class="gm-card p-4 p-md-5 text-center mx-auto" style="max-width: 540px;">
+          <h2 class="h3 fw-bold mb-2">Akses Khusus Admin Verifikator</h2>
+          <p class="small mb-4" style="color: var(--gm-muted);">
+            Halaman ini hanya dapat diakses oleh akun berhak Admin. Gunakan akun Admin demo pada halaman login untuk menguji verifikasi data.
+          </p>
+          <a href="auth.html?next=dashboard-admin.html" class="btn-gm-primary">Masuk sebagai Admin</a>
+        </div>
+      </div>
+
+      <!-- Admin App -->
+      <div id="admin-app" class="d-none">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+          <div>
+            <h1 class="h2 fw-bold mb-1">Dashboard Admin & Verifikasi</h1>
+            <p class="small mb-0" style="color: var(--gm-muted);" id="admin-welcome-sub"></p>
+          </div>
+          <button type="button" id="btn-reset-demo-data" class="btn-gm-ghost btn-gm-sm">Reset Data Contoh</button>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 mb-4" role="tablist" id="admin-tabs">
+          <button type="button" class="btn-gm-primary btn-gm-sm" data-tab="ringkasan" role="tab" aria-selected="true">Ringkasan Sistem</button>
+          <button type="button" class="btn-gm-ghost btn-gm-sm" data-tab="verifikasi" role="tab" aria-selected="false">Verifikasi Masuk (<span id="badge-antrean-count">0</span>)</button>
+          <button type="button" class="btn-gm-ghost btn-gm-sm" data-tab="kebun" role="tab" aria-selected="false">Kelola Kebun</button>
+          <button type="button" class="btn-gm-ghost btn-gm-sm" data-tab="katalog" role="tab" aria-selected="false">Kelola Katalog</button>
+          <button type="button" class="btn-gm-ghost btn-gm-sm" data-tab="panduan" role="tab" aria-selected="false">Kelola Panduan</button>
+          <button type="button" class="btn-gm-ghost btn-gm-sm" data-tab="akun" role="tab" aria-selected="false">Kelola Akun</button>
+        </div>
+
+        <!-- TAB 1: Ringkasan -->
+        <section id="admin-panel-ringkasan" class="admin-panel">
+          <div class="gm-stat-strip mb-4">
+            <div class="row g-0">
+              <div class="col-6 col-md-3 gm-stat-cell">
+                <div class="gm-stat-value" id="adm-stat-approved">0</div>
+                <div class="gm-stat-label">Kebun Disetujui</div>
+              </div>
+              <div class="col-6 col-md-3 gm-stat-cell">
+                <div class="gm-stat-value" style="color: var(--gm-warning);" id="adm-stat-pending">0</div>
+                <div class="gm-stat-label">Antrean Menunggu</div>
+              </div>
+              <div class="col-6 col-md-3 gm-stat-cell">
+                <div class="gm-stat-value" id="adm-stat-katalog">0</div>
+                <div class="gm-stat-label">Total Item Katalog</div>
+              </div>
+              <div class="col-6 col-md-3 gm-stat-cell">
+                <div class="gm-stat-value" id="adm-stat-users">0</div>
+                <div class="gm-stat-label">Akun Terdaftar</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="gm-card p-4">
+            <h2 class="h5 fw-bold mb-2">Prioritas Verifikasi Saat Ini</h2>
+            <p class="small mb-3" style="color: var(--gm-muted);">
+              Data baru berstatus <strong>Menunggu</strong> tidak akan tampil di Peta WebGIS atau Katalog sebelum Anda menyetujuinya.
+            </p>
+            <div id="adm-quick-queue"></div>
+          </div>
+        </section>
+
+        <!-- TAB 2: Verifikasi Kontribusi Masuk -->
+        <section id="admin-panel-verifikasi" class="admin-panel d-none">
+          <div class="gm-card p-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+              <h2 class="h5 fw-bold mb-0">Daftar Kontribusi Masuk (Kebun & Katalog)</h2>
+              <div class="d-flex align-items-center gap-2">
+                <label for="adm-verif-filter" class="small fw-semibold mb-0">Filter Status:</label>
+                <select id="adm-verif-filter" class="form-select gm-control" style="min-height:38px; width:auto;">
+                  <option value="Menunggu">Menunggu</option>
+                  <option value="Perlu Revisi">Perlu Revisi</option>
+                  <option value="Ditolak">Ditolak</option>
+                  <option value="">Semua Status</option>
+                </select>
+              </div>
+            </div>
+            <div id="adm-verifikasi-list"></div>
+          </div>
+        </section>
+
+        <!-- TAB 3: Kelola Kebun -->
+        <section id="admin-panel-kebun" class="admin-panel d-none">
+          <div class="gm-card p-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+              <h2 class="h5 fw-bold mb-0">Pengelolaan Data Kebun</h2>
+              <a href="dashboard-kontributor.html" class="btn-gm-secondary btn-gm-sm">Tambah Lewat Form Kontributor</a>
+            </div>
+            <div class="table-responsive">
+              <table class="table align-middle small mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>ID</th>
+                    <th>Nama Lokasi</th>
+                    <th>Kategori</th>
+                    <th>Kecamatan</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="adm-kebun-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: Kelola Katalog -->
+        <section id="admin-panel-katalog" class="admin-panel d-none">
+          <div class="gm-card p-4">
+            <h2 class="h5 fw-bold mb-3">Pengelolaan Katalog Bibit & Hasil Panen</h2>
+            <div class="table-responsive">
+              <table class="table align-middle small mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>ID</th>
+                    <th>Nama Item</th>
+                    <th>Kategori</th>
+                    <th>Penyedia</th>
+                    <th>Ketersediaan</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="adm-katalog-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: Kelola Panduan -->
+        <section id="admin-panel-panduan" class="admin-panel d-none">
+          <div class="row g-4">
+            <div class="col-lg-5">
+              <div class="gm-card p-4">
+                <h2 class="h5 fw-bold mb-3" id="adm-panduan-form-title">Tambah Panduan Budidaya</h2>
+                <form id="adm-panduan-form">
+                  <input type="hidden" id="adm-pnd-id">
+                  <div class="mb-3">
+                    <label for="adm-pnd-judul" class="gm-label">Judul Panduan *</label>
+                    <input type="text" id="adm-pnd-judul" class="form-control gm-control" required>
+                  </div>
+                  <div class="mb-3">
+                    <label for="adm-pnd-kategori" class="gm-label">Kategori *</label>
+                    <input type="text" id="adm-pnd-kategori" class="form-control gm-control" placeholder="Contoh: Budidaya Pekarangan" required>
+                  </div>
+                  <div class="mb-3">
+                    <label for="adm-pnd-ringkasan" class="gm-label">Ringkasan *</label>
+                    <textarea id="adm-pnd-ringkasan" class="form-control gm-control" rows="3" required></textarea>
+                  </div>
+                  <div class="mb-3">
+                    <label for="adm-pnd-isi" class="gm-label">Isi Artikel (Pisahkan paragraf dengan baris kosong)</label>
+                    <textarea id="adm-pnd-isi" class="form-control gm-control" rows="4"></textarea>
+                  </div>
+                  <div class="d-flex gap-2">
+                    <button type="submit" class="btn-gm-primary btn-gm-sm">Simpan Panduan</button>
+                    <button type="button" id="adm-pnd-cancel" class="btn-gm-ghost btn-gm-sm d-none">Batal</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+            <div class="col-lg-7">
+              <div class="gm-card p-4">
+                <h2 class="h5 fw-bold mb-3">Daftar Panduan Terbit</h2>
+                <div id="adm-panduan-list"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 6: Kelola Akun -->
+        <section id="admin-panel-akun" class="admin-panel d-none">
+          <div class="gm-card p-4">
+            <h2 class="h5 fw-bold mb-3">Pengelolaan Akun Pengguna</h2>
+            <div class="table-responsive">
+              <table class="table align-middle small mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>ID</th>
+                    <th>Nama</th>
+                    <th>Email</th>
+                    <th>Peran</th>
+                    <th>Kecamatan</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="adm-akun-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal Pemeriksaan Verifikasi -->
+  <div class="modal fade" id="verifyModal" tabindex="-1" aria-labelledby="verifyModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title h5 fw-bold" id="verifyModalTitle">Periksa Pengajuan Data</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup modal"></button>
+        </div>
+        <div class="modal-body" id="verifyModalBody"></div>
+        <div class="modal-footer flex-column align-items-stretch gap-2">
+          <div>
+            <label for="verify-note-input" class="gm-label">Catatan Pemeriksaan (Wajib untuk Perlu Revisi / Tolak)</label>
+            <input type="text" id="verify-note-input" class="form-control gm-control" placeholder="Contoh: Koordinat belum tepat atau foto kurang jelas">
+          </div>
+          <div class="d-flex flex-wrap justify-content-end gap-2 mt-2">
+            <button type="button" id="modal-btn-reject" class="btn-gm-ghost" style="color: var(--gm-danger); border-color: var(--gm-danger);">Tolak</button>
+            <button type="button" id="modal-btn-revisi" class="btn-gm-secondary">Minta Revisi</button>
+            <button type="button" id="modal-btn-approve" class="btn-gm-primary">Setujui & Publikasikan</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="gm-footer-mount"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+  <script src="assets/js/icons.js" defer></script>
+  <script src="assets/js/data-store.js" defer></script>
+  <script src="assets/js/layout.js" defer></script>
+  <script src="assets/js/pages/dashboard-admin.js" defer></script>
+</body>
+</html>

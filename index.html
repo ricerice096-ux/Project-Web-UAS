@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Palopo GreenMap | Pemetaan Potensi Pertanian Kota Palopo</title>
+  <meta name="description" content="Platform WebGIS komunitas untuk memetakan kebun pekarangan produktif, KWT, instalasi hidroponik, dan kios sarana tani di Kota Palopo.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet">
+  <link href="assets/css/tokens.css" rel="stylesheet">
+  <link href="assets/css/app.css" rel="stylesheet">
+</head>
+<body>
+  <div id="gm-header-mount"></div>
+
+  <main id="main-content">
+    <!-- Hero Section: Editorial Text + Realistic Garden Frame -->
+    <section class="gm-hero">
+      <div class="container-xxl">
+        <div class="row align-items-center g-4 g-lg-5">
+          <div class="col-lg-6">
+            <p class="fw-semibold mb-2" style="color: var(--gm-primary); font-size: 0.9375rem;">
+              WebGIS Pertanian Perkotaan Kota Palopo
+            </p>
+            <h1 class="gm-hero-title">
+              Temukan Potensi Pertanian dari Pekarangan Kota Palopo
+            </h1>
+            <p class="gm-hero-lead">
+              Palopo GreenMap memetakan kebun pekarangan warga, Kelompok Wanita Tani (KWT), instalasi hidroponik, dan kios sarana tani agar masyarakat lebih mudah mencari bibit, hasil panen, serta panduan budidaya lokal.
+            </p>
+            <div class="d-flex flex-wrap gap-3">
+              <a href="peta.html" class="btn-gm-primary">
+                <span id="hero-map-icon"></span>
+                <span>Jelajahi Peta</span>
+              </a>
+              <a href="dashboard-kontributor.html" class="btn-gm-secondary">
+                <span id="hero-add-icon"></span>
+                <span>Mulai Berkontribusi</span>
+              </a>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <figure class="gm-hero-media mb-0">
+              <img
+                src="assets/img/hero-kebun.jpg"
+                alt="Ilustrasi kebun pekarangan produktif dengan bedengan dan polybag sayuran rumah tangga"
+                width="1280"
+                height="720"
+                fetchpriority="high"
+                class="gm-thumb-16x9"
+              >
+              <figcaption class="gm-hero-caption">
+                <span>Ilustrasi kebun pekarangan produktif rumah tangga</span>
+                <span class="gm-badge gm-badge-dummy">Foto Contoh Prototipe</span>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <!-- Live Data Summary Strip -->
+        <div class="gm-stat-strip mt-4 mt-lg-5">
+          <div class="row g-0">
+            <div class="col-6 col-md-3 gm-stat-cell">
+              <div class="gm-stat-value" id="stat-total-lokasi">0</div>
+              <div class="gm-stat-label">Lokasi Disetujui (Contoh)</div>
+            </div>
+            <div class="col-6 col-md-3 gm-stat-cell">
+              <div class="gm-stat-value" id="stat-total-kwt">0</div>
+              <div class="gm-stat-label">KWT / Komunitas (Contoh)</div>
+            </div>
+            <div class="col-6 col-md-3 gm-stat-cell">
+              <div class="gm-stat-value" id="stat-total-hidro">0</div>
+              <div class="gm-stat-label">Titik Hidroponik (Contoh)</div>
+            </div>
+            <div class="col-6 col-md-3 gm-stat-cell">
+              <div class="gm-stat-value" id="stat-total-katalog">0</div>
+              <div class="gm-stat-label">Item Katalog Bibit & Panen</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Map Preview Split -->
+    <section class="gm-section">
+      <div class="container-xxl">
+        <div class="row align-items-center g-4">
+          <div class="col-lg-4">
+            <h2 class="gm-section-title">Cuplikan Peta Persebaran Kota Palopo</h2>
+            <p class="gm-section-sub mb-3">
+              Setiap titik di peta berasal dari data terverifikasi Admin. Klik penanda lokasi untuk melihat ringkasan komoditas, atau buka halaman peta penuh untuk mencari kecamatan dan menghitung rute perjalanan melalui OSRM.
+            </p>
+            <ul class="list-unstyled d-flex flex-column gap-2 mb-4 small" style="color: var(--gm-charcoal);">
+              <li><strong>Peta dasar:</strong> OpenStreetMap melalui Leaflet.js</li>
+              <li><strong>Cakupan wilayah:</strong> 9 kecamatan di Kota Palopo</li>
+              <li><strong>Status data saat ini:</strong> Data Contoh (Dummy Data)</li>
+            </ul>
+            <a href="peta.html" class="btn-gm-primary">Buka Peta WebGIS Lengkap</a>
+          </div>
+          <div class="col-lg-8">
+            <div id="beranda-preview-map" class="gm-preview-map" aria-label="Pratinjau peta persebaran lokasi pertanian Kota Palopo"></div>
+            <div id="beranda-map-fallback" class="gm-state-error mt-2 d-none" role="alert">
+              Pratinjau peta tidak dapat dimuat saat ini. Anda tetap dapat membuka daftar lokasi pada halaman Peta Persebaran.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 Agricultural Object Categories -->
+    <section class="gm-section gm-section-sage">
+      <div class="container-xxl">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+          <div>
+            <h2 class="gm-section-title">Kategori Objek yang Dipetakan</h2>
+            <p class="gm-section-sub mb-0">
+              Pilih kategori untuk langsung menyaring titik lokasi pada halaman Peta Persebaran.
+            </p>
+          </div>
+          <a href="statistik.html" class="btn-gm-ghost">Lihat Grafik Persebaran</a>
+        </div>
+        <div class="row g-3" id="beranda-category-grid"></div>
+      </div>
+    </section>
+
+    <!-- Asymmetric Feature Showcase: Catalog Snippet + Cultivation Guide Snippet -->
+    <section class="gm-section">
+      <div class="container-xxl">
+        <div class="row g-5">
+          <div class="col-lg-7">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+              <div>
+                <h2 class="gm-section-title mb-1">Bibit & Hasil Panen Terbaru</h2>
+                <p class="gm-section-sub mb-0">Direktori skala rumah tangga dari kontributor terverifikasi.</p>
+              </div>
+              <a href="katalog.html" class="btn-gm-secondary btn-gm-sm">Lihat Semua Katalog</a>
+            </div>
+            <div class="row g-3" id="beranda-catalog-list"></div>
+          </div>
+
+          <div class="col-lg-5">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+              <div>
+                <h2 class="gm-section-title mb-1">Panduan Budidaya</h2>
+                <p class="gm-section-sub mb-0">Praktik pekarangan sesuai iklim Palopo.</p>
+              </div>
+              <a href="panduan.html" class="btn-gm-ghost btn-gm-sm">Semua Panduan</a>
+            </div>
+            <div class="d-flex flex-column gap-3" id="beranda-guide-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Community Contribution Call to Action -->
+    <section class="gm-section pt-0">
+      <div class="container-xxl">
+        <div class="gm-panel-pale p-4 p-lg-5">
+          <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+              <h2 class="gm-section-title mb-2">Punya Kebun Pekarangan atau KWT di Sekitar Palopo?</h2>
+              <p class="mb-0" style="color: var(--gm-charcoal); max-width: 64ch;">
+                Daftarkan lokasi kebun, ketersediaan bibit, atau hasil panen rumah tangga Anda. Setiap pengajuan akan diperiksa Admin terlebih dahulu agar informasi yang tampil di peta tetap akurat dan menjaga privasi kontak pemilik.
+              </p>
+            </div>
+            <div class="col-lg-4 d-flex flex-wrap gap-2 justify-content-lg-end">
+              <a href="auth.html?tab=register" class="btn-gm-primary">Daftar Kontributor</a>
+              <a href="tentang.html" class="btn-gm-secondary">Alur Verifikasi</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="gm-footer-mount"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+  <script src="assets/js/icons.js" defer></script>
+  <script src="assets/js/data-store.js" defer></script>
+  <script src="assets/js/layout.js" defer></script>
+  <script src="assets/js/pages/beranda.js" defer></script>
+</body>
+</html>

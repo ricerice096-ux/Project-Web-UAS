@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Kontributor | Palopo GreenMap</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet">
+  <link href="assets/css/tokens.css" rel="stylesheet">
+  <link href="assets/css/app.css" rel="stylesheet">
+</head>
+<body>
+  <div id="gm-header-mount"></div>
+
+  <main id="main-content" class="py-4 py-lg-5" style="background: var(--gm-sage);">
+    <div class="container-xxl">
+      <!-- Auth Gate (if not logged in) -->
+      <div id="kontributor-auth-gate" class="d-none">
+        <div class="gm-card p-4 p-md-5 text-center mx-auto" style="max-width: 540px;">
+          <h2 class="h3 fw-bold mb-2">Masuk sebagai Kontributor</h2>
+          <p class="small mb-4" style="color: var(--gm-muted);">
+            Untuk mengirimkan data kebun pekarangan, bibit, atau hasil panen, silakan masuk atau daftar akun kontributor terlebih dahulu.
+          </p>
+          <a href="auth.html?next=dashboard-kontributor.html" class="btn-gm-primary">Masuk / Daftar Akun</a>
+        </div>
+      </div>
+
+      <!-- Main Dashboard Content -->
+      <div id="kontributor-app" class="d-none">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+          <div>
+            <h1 class="h2 fw-bold mb-1">Dashboard Kontributor</h1>
+            <p class="small mb-0" style="color: var(--gm-muted);" id="kont-welcome-sub"></p>
+          </div>
+          <span class="gm-badge gm-badge-dummy">Semua pengajuan baru berstatus Menunggu hingga disetujui Admin</span>
+        </div>
+
+        <!-- Tabs -->
+        <div class="d-flex flex-wrap gap-2 mb-4" role="tablist" id="kont-tabs">
+          <button type="button" class="btn-gm-primary btn-gm-sm" data-tab="ringkasan" role="tab" aria-selected="true">Ringkasan</button>
+          <button type="button" class="btn-gm-ghost btn-gm-sm" data-tab="kebun" role="tab" aria-selected="false">Tambah Data Kebun</button>
+          <button type="button" class="btn-gm-ghost btn-gm-sm" data-tab="bibit" role="tab" aria-selected="false">Tambah Bibit & Panen</button>
+          <button type="button" class="btn-gm-ghost btn-gm-sm" data-tab="riwayat" role="tab" aria-selected="false">Riwayat & Revisi</button>
+          <button type="button" class="btn-gm-ghost btn-gm-sm" data-tab="profil" role="tab" aria-selected="false">Profil Saya</button>
+        </div>
+
+        <!-- TAB 1: Ringkasan -->
+        <section id="panel-ringkasan" class="kont-panel">
+          <div class="gm-stat-strip mb-4">
+            <div class="row g-0">
+              <div class="col-6 col-md-3 gm-stat-cell">
+                <div class="gm-stat-value" id="kont-stat-total">0</div>
+                <div class="gm-stat-label">Total Kontribusi Anda</div>
+              </div>
+              <div class="col-6 col-md-3 gm-stat-cell">
+                <div class="gm-stat-value" style="color: var(--gm-success);" id="kont-stat-approved">0</div>
+                <div class="gm-stat-label">Disetujui & Tayang</div>
+              </div>
+              <div class="col-6 col-md-3 gm-stat-cell">
+                <div class="gm-stat-value" style="color: var(--gm-warning);" id="kont-stat-pending">0</div>
+                <div class="gm-stat-label">Menunggu Verifikasi</div>
+              </div>
+              <div class="col-6 col-md-3 gm-stat-cell">
+                <div class="gm-stat-value" style="color: var(--gm-danger);" id="kont-stat-revision">0</div>
+                <div class="gm-stat-label">Perlu Revisi</div>
+              </div>
+            </div>
+          </div>
+
+          <div id="kont-revision-alert" class="d-none mb-4"></div>
+
+          <div class="row g-4">
+            <div class="col-md-6">
+              <div class="gm-card p-4 h-100">
+                <h2 class="h5 fw-bold mb-2">Kirim Lokasi Kebun / Komunitas</h2>
+                <p class="small mb-3" style="color: var(--gm-muted);">
+                  Tambahkan titik kebun warga, KWT, instalasi hidroponik, atau kios sarana tani lengkap dengan koordinat GPS.
+                </p>
+                <button type="button" class="btn-gm-primary btn-gm-sm" data-jump-tab="kebun">Isi Formulir Kebun</button>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="gm-card p-4 h-100">
+                <h2 class="h5 fw-bold mb-2">Kirim Informasi Bibit / Hasil Panen</h2>
+                <p class="small mb-3" style="color: var(--gm-muted);">
+                  Bagikan ketersediaan bibit sayuran, hasil panen pekarangan, atau nutrisi hidroponik ke katalog publik.
+                </p>
+                <button type="button" class="btn-gm-secondary btn-gm-sm" data-jump-tab="bibit">Isi Formulir Bibit / Panen</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: Form Kebun (Also used for Revision Editing) -->
+        <section id="panel-kebun" class="kont-panel d-none">
+          <div class="gm-card p-4 p-md-5">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+              <h2 class="h4 fw-bold mb-0" id="form-kebun-title">Formulir Kontribusi Lokasi Kebun</h2>
+              <button type="button" id="btn-cancel-edit-kebun" class="btn-gm-ghost btn-gm-sm d-none">Batal Edit Revisi</button>
+            </div>
+            <div id="form-kebun-revisi-note" class="d-none mb-3"></div>
+
+            <form id="form-kebun" novalidate>
+              <input type="hidden" id="kebun-edit-id">
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label for="kebun-nama" class="gm-label">Nama Lokasi / Pengelola *</label>
+                  <input type="text" id="kebun-nama" class="form-control gm-control" placeholder="Contoh: Kebun Pekarangan Ibu Ani" required>
+                </div>
+                <div class="col-md-3">
+                  <label for="kebun-kategori" class="gm-label">Kategori Objek *</label>
+                  <select id="kebun-kategori" class="form-select gm-control" required></select>
+                </div>
+                <div class="col-md-3">
+                  <label for="kebun-kecamatan" class="gm-label">Kecamatan *</label>
+                  <select id="kebun-kecamatan" class="form-select gm-control" required></select>
+                </div>
+
+                <div class="col-md-4">
+                  <label for="kebun-metode" class="gm-label">Metode Budidaya *</label>
+                  <select id="kebun-metode" class="form-select gm-control" required></select>
+                </div>
+                <div class="col-md-4">
+                  <label for="kebun-panen" class="gm-label">Status Panen *</label>
+                  <select id="kebun-panen" class="form-select gm-control" required></select>
+                </div>
+                <div class="col-md-4">
+                  <label for="kebun-luas" class="gm-label">Estimasi Luas (m²)</label>
+                  <input type="number" id="kebun-luas" class="form-control gm-control" min="1" placeholder="Contoh: 40">
+                </div>
+
+                <div class="col-12">
+                  <label for="kebun-komoditas" class="gm-label">Komoditas Utama *</label>
+                  <input type="text" id="kebun-komoditas" class="form-control gm-control" placeholder="Contoh: Cabai Rawit, Tomat, Kangkung" required>
+                </div>
+
+                <div class="col-12">
+                  <label for="kebun-deskripsi" class="gm-label">Deskripsi Singkat Lokasi</label>
+                  <textarea id="kebun-deskripsi" class="form-control gm-control" rows="3" placeholder="Jelaskan kondisi kebun, jadwal panen, atau catatan singkat..."></textarea>
+                </div>
+
+                <!-- Koordinat & GPS Picker -->
+                <div class="col-12">
+                  <div class="gm-panel-sage p-3 p-md-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                      <div>
+                        <strong class="d-block">Koordinat Lokasi (Latitude & Longitude) *</strong>
+                        <span class="small" style="color: var(--gm-muted);">Gunakan GPS perangkat atau klik langsung pada peta mini di bawah.</span>
+                      </div>
+                      <button type="button" id="btn-kebun-gps" class="btn-gm-secondary btn-gm-sm">Ambil Koordinat GPS</button>
+                    </div>
+                    <div class="row g-3 mb-3">
+                      <div class="col-sm-6">
+                        <label for="kebun-lat" class="gm-label">Latitude</label>
+                        <input type="number" step="any" id="kebun-lat" class="form-control gm-control" placeholder="-3.00160" required>
+                      </div>
+                      <div class="col-sm-6">
+                        <label for="kebun-lng" class="gm-label">Longitude</label>
+                        <input type="number" step="any" id="kebun-lng" class="form-control gm-control" placeholder="120.19860" required>
+                      </div>
+                    </div>
+                    <div id="kebun-picker-map" class="gm-mini-map" aria-label="Peta pemilih koordinat lokasi"></div>
+                  </div>
+                </div>
+
+                <!-- Upload Foto -->
+                <div class="col-md-6">
+                  <label for="kebun-foto-file" class="gm-label">Unggah Foto Lokasi (Maks. 2 MB, JPG/PNG)</label>
+                  <input type="file" id="kebun-foto-file" class="form-control gm-control" accept="image/jpeg,image/png,image/webp">
+                  <div class="small mt-1" style="color: var(--gm-muted);">Atau pilih foto contoh prototipe di samping.</div>
+                </div>
+                <div class="col-md-6">
+                  <label for="kebun-foto-preset" class="gm-label">Foto Contoh Prototipe (Opsional)</label>
+                  <select id="kebun-foto-preset" class="form-select gm-control">
+                    <option value="assets/img/hero-kebun.jpg">Foto Contoh: Kebun Pekarangan</option>
+                    <option value="assets/img/kwt-sample.jpg">Foto Contoh: KWT / Komunitas</option>
+                    <option value="assets/img/hidroponik-sample.jpg">Foto Contoh: Instalasi Hidroponik</option>
+                    <option value="assets/img/kios-sample.jpg">Foto Contoh: Kios Sarana Tani</option>
+                    <option value="assets/img/bibit-sample.jpg">Foto Contoh: Pembibitan</option>
+                    <option value="assets/img/panen-sample.jpg">Foto Contoh: Hasil Panen</option>
+                  </select>
+                </div>
+
+                <!-- Privasi WhatsApp -->
+                <div class="col-12">
+                  <div class="gm-panel-pale p-3">
+                    <div class="form-check mb-2">
+                      <input class="form-check-input" type="checkbox" id="kebun-izin-wa">
+                      <label class="form-check-label fw-semibold" for="kebun-izin-wa">
+                        Saya menyetujui nomor WhatsApp ditampilkan di halaman detail publik
+                      </label>
+                    </div>
+                    <div id="kebun-wa-wrap" class="d-none">
+                      <label for="kebun-wa" class="gm-label">Nomor WhatsApp (Format 628...)</label>
+                      <input type="tel" id="kebun-wa" class="form-control gm-control" placeholder="6281234567890">
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn-gm-primary" id="btn-submit-kebun">Kirim Kontribusi Kebun</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- TAB 3: Form Bibit / Panen -->
+        <section id="panel-bibit" class="kont-panel d-none">
+          <div class="gm-card p-4 p-md-5">
+            <h2 class="h4 fw-bold mb-3" id="form-bibit-title">Formulir Bibit Tanaman & Hasil Panen</h2>
+            <form id="form-bibit" novalidate>
+              <input type="hidden" id="bibit-edit-id">
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label for="bibit-nama" class="gm-label">Nama Bibit / Hasil Panen *</label>
+                  <input type="text" id="bibit-nama" class="form-control gm-control" placeholder="Contoh: Bibit Cabai Rawit atau Kangkung Segar" required>
+                </div>
+                <div class="col-md-3">
+                  <label for="bibit-kategori" class="gm-label">Kategori Katalog *</label>
+                  <select id="bibit-kategori" class="form-select gm-control" required></select>
+                </div>
+                <div class="col-md-3">
+                  <label for="bibit-status" class="gm-label">Ketersediaan *</label>
+                  <select id="bibit-status" class="form-select gm-control" required></select>
+                </div>
+
+                <div class="col-md-6">
+                  <label for="bibit-kebun" class="gm-label">Tautkan ke Lokasi Kebun Anda (Opsional)</label>
+                  <select id="bibit-kebun" class="form-select gm-control">
+                    <option value="">Tidak ditautkan ke kebun tertentu</option>
+                  </select>
+                </div>
+                <div class="col-md-6">
+                  <label for="bibit-kecamatan" class="gm-label">Kecamatan *</label>
+                  <select id="bibit-kecamatan" class="form-select gm-control" required></select>
+                </div>
+
+                <div class="col-12">
+                  <label for="bibit-catatan" class="gm-label">Keterangan Ukuran / Kemasan</label>
+                  <input type="text" id="bibit-catatan" class="form-control gm-control" placeholder="Contoh: Polybag kecil tinggi 15 cm, bebas pestisida">
+                </div>
+
+                <div class="col-md-6">
+                  <label for="bibit-foto-file" class="gm-label">Unggah Foto (Maks. 2 MB)</label>
+                  <input type="file" id="bibit-foto-file" class="form-control gm-control" accept="image/jpeg,image/png,image/webp">
+                </div>
+                <div class="col-md-6">
+                  <label for="bibit-foto-preset" class="gm-label">Atau Foto Contoh</label>
+                  <select id="bibit-foto-preset" class="form-select gm-control">
+                    <option value="assets/img/bibit-sample.jpg">Foto Contoh: Bibit Tanaman</option>
+                    <option value="assets/img/panen-sample.jpg">Foto Contoh: Hasil Panen</option>
+                    <option value="assets/img/hidroponik-sample.jpg">Foto Contoh: Sayur Hidroponik</option>
+                    <option value="assets/img/kios-sample.jpg">Foto Contoh: Nutrisi / Sarana</option>
+                  </select>
+                </div>
+
+                <div class="col-12">
+                  <div class="gm-panel-pale p-3">
+                    <div class="form-check mb-2">
+                      <input class="form-check-input" type="checkbox" id="bibit-izin-wa">
+                      <label class="form-check-label fw-semibold" for="bibit-izin-wa">
+                        Izinkan publikasi nomor WhatsApp pada Katalog
+                      </label>
+                    </div>
+                    <div id="bibit-wa-wrap" class="d-none">
+                      <label for="bibit-wa" class="gm-label">Nomor WhatsApp (Format 628...)</label>
+                      <input type="tel" id="bibit-wa" class="form-control gm-control" placeholder="6281234567890">
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn-gm-primary">Kirim ke Antrean Verifikasi</button>
+                <button type="button" id="btn-cancel-edit-bibit" class="btn-gm-ghost d-none">Batal Edit</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- TAB 4: Riwayat & Status -->
+        <section id="panel-riwayat" class="kont-panel d-none">
+          <div class="gm-card p-4 mb-4">
+            <h2 class="h5 fw-bold mb-3">Riwayat Kontribusi Kebun</h2>
+            <div id="riwayat-kebun-list"></div>
+          </div>
+          <div class="gm-card p-4">
+            <h2 class="h5 fw-bold mb-3">Riwayat Kontribusi Bibit & Hasil Panen</h2>
+            <div id="riwayat-bibit-list"></div>
+          </div>
+        </section>
+
+        <!-- TAB 5: Profil -->
+        <section id="panel-profil" class="kont-panel d-none">
+          <div class="gm-card p-4 p-md-5" style="max-width: 640px;">
+            <h2 class="h4 fw-bold mb-3">Profil Akun Kontributor</h2>
+            <form id="form-profil">
+              <div class="mb-3">
+                <label for="prof-nama" class="gm-label">Nama Lengkap</label>
+                <input type="text" id="prof-nama" class="form-control gm-control" required>
+              </div>
+              <div class="mb-3">
+                <label for="prof-email" class="gm-label">Email</label>
+                <input type="email" id="prof-email" class="form-control gm-control" disabled>
+              </div>
+              <div class="mb-3">
+                <label for="prof-kecamatan" class="gm-label">Kecamatan</label>
+                <select id="prof-kecamatan" class="form-select gm-control"></select>
+              </div>
+              <div class="mb-4">
+                <label for="prof-wa" class="gm-label">Nomor WhatsApp Default</label>
+                <input type="tel" id="prof-wa" class="form-control gm-control">
+              </div>
+              <button type="submit" class="btn-gm-primary">Simpan Perubahan Profil</button>
+            </form>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div id="gm-footer-mount"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+  <script src="assets/js/icons.js" defer></script>
+  <script src="assets/js/data-store.js" defer></script>
+  <script src="assets/js/layout.js" defer></script>
+  <script src="assets/js/pages/dashboard-kontributor.js" defer></script>
+</body>
+</html>
